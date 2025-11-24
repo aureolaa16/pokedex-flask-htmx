@@ -20,3 +20,11 @@ def test_detail_shows_pokemon_info(client):
     assert b'pikachu' in response.data or b'Pikachu' in response.data
     # Should show stats
     assert b'hp' in response.data or b'HP' in response.data
+
+def test_detail_with_invalid_id_returns_404(client):
+    response = client.get('/pokemon/999')
+    assert response.status_code == 404
+
+def test_detail_with_zero_returns_404(client):
+    response = client.get('/pokemon/0')
+    assert response.status_code == 404
