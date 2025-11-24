@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pokemon.name.capitalize() }} - Pokédex{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Navigation -->
+    <div class="flex justify-between mb-6">
+        <a href="/" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+            ← Volver a la lista
+        </a>
+        <div class="space-x-2">
+            {% if prev_id %}
+            <a href="/pokemon/{{ prev_id }}"
+               class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                ← Anterior
+            </a>
+            {% endif %}
+            {% if next_id %}
+            <a href="/pokemon/{{ next_id }}"
+               class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                Siguiente →
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pokémon Card -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Left: Image and Basic Info -->
+            <div class="text-center">
+                <div class="text-gray-500 text-xl font-bold mb-4">#{{ '%03d' % pokemon.id }}</div>
+                <img src="{{ pokemon.sprite }}"
+                     alt="{{ pokemon.name }}"
+                     class="mx-auto w-64 h-64 bg-gray-100 rounded-lg">
+                <h1 class="text-4xl font-bold capitalize mt-4">{{ pokemon.name }}</h1>
+
+                <!-- Types -->
+                <div class="mt-4 space-x-2">
+                    {% for type in pokemon.types %}
+                    <span class="type-badge type-{{ type }} text-white">{{ type }}</span>
+                    {% endfor %}
+                </div>
+
+                <!-- Physical Stats -->
+                <div class="mt-6 grid grid-cols-2 gap-4 text-center">
+                    <div class="bg-gray-100 p-3 rounded">
+                        <div class="text-gray-600 text-sm">Altura</div>
+                        <div class="font-bold">{{ pokemon.height / 10 }} m</div>
+                    </div>
+                    <div class="bg-gray-100 p-3 rounded">
+                        <div class="text-gray-600 text-sm">Peso</div>
+                        <div class="font-bold">{{ pokemon.weight / 10 }} kg</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Stats and Abilities -->
+            <div>
+                <!-- Stats -->
+                <h2 class="text-2xl font-bold mb-4">Estadísticas Base</h2>
+                <div class="space-y-3">
+                    {% for stat_name, stat_value in pokemon.stats.items() %}
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-semibold uppercase">{{ stat_name }}</span>
+                            <span class="text-sm font-bold">{{ stat_value }}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full"
+                                 style="width: {{ (stat_value / 255 * 100) }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Abilities -->
+                <h2 class="text-2xl font-bold mt-8 mb-4">Habilidades</h2>
+                <div class="space-y-2">
+                    {% for ability in pokemon.abilities %}
+                    <div class="bg-gray-100 px-4 py-2 rounded capitalize">
+                        {{ ability }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
