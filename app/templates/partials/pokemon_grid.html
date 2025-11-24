@@ -1,0 +1,12 @@
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" id="pokemon-grid">
+    {% for pokemon in pokemon_list %}
+    <a href="/pokemon/{{ pokemon.id }}"
+       class="pokemon-card bg-white rounded-lg shadow-md p-4 text-center hover:shadow-xl">
+        <div class="text-gray-500 text-sm font-bold">#{{ '%03d' % pokemon.id }}</div>
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ pokemon.id }}.png"
+             alt="{{ pokemon.name }}"
+             class="mx-auto w-24 h-24">
+        <div class="font-semibold capitalize mt-2">{{ pokemon.name }}</div>
+    </a>
+    {% endfor %}
+</div>

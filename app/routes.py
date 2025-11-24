@@ -9,6 +9,12 @@ def index():
     pokemon_list = service.get_pokemon_list(limit=151)
     return render_template('index.html', pokemon_list=pokemon_list)
 
+@bp.route('/api/pokemon-grid')
+def pokemon_grid():
+    service = PokeAPIService()
+    pokemon_list = service.get_pokemon_list(limit=151)
+    return render_template('partials/pokemon_grid.html', pokemon_list=pokemon_list)
+
 @bp.route('/pokemon/<int:pokemon_id>')
 def detail(pokemon_id):
     service = PokeAPIService()
