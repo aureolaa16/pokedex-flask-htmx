@@ -6,22 +6,298 @@
     <title>{% block title %}Pokédex{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=7">
+    <script>
+        // Custom smooth transitions for HTMX
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultsDiv = document.getElementById('pokemon-results');
+            if (resultsDiv) {
+                resultsDiv.addEventListener('htmx:beforeSwap', function() {
+                    this.style.opacity = '0.3';
+                });
+                resultsDiv.addEventListener('htmx:afterSwap', function() {
+                    this.style.opacity = '1';
+                });
+            }
+
+            // Initialize custom selects on page load
+            initCustomSelects();
+
+            // Watch for new custom-select elements and initialize them
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    mutation.addedNodes.forEach(function(node) {
+                        if (node.nodeType === 1) { // Element node
+                            // Check if the node itself is a custom-select
+                            if (node.classList && node.classList.contains('custom-select')) {
+                                initCustomSelects();
+                            }
+                            // Check if the node contains custom-select elements
+                            if (node.getElementsByClassName && node.getElementsByClassName('custom-select').length > 0) {
+                                initCustomSelects();
+                            }
+                        }
+                    });
+                });
+            });
+
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        });
+
+        function initCustomSelects() {
+            var x, i, j, l, ll, selElmnt, a, b, c;
+            x = document.getElementsByClassName("custom-select");
+            l = x.length;
+            for (i = 0; i < l; i++) {
+                // Clear existing custom select elements
+                var existingSelected = x[i].getElementsByClassName("select-selected")[0];
+                var existingItems = x[i].getElementsByClassName("select-items")[0];
+                if (existingSelected) existingSelected.remove();
+                if (existingItems) existingItems.remove();
+
+                selElmnt = x[i].getElementsByTagName("select")[0];
+                if (!selElmnt) continue;
+
+                ll = selElmnt.length;
+                a = document.createElement("DIV");
+                a.setAttribute("class", "select-selected");
+                a.innerHTML = selElmnt.options[selElmnt.selectedIndex].innerHTML;
+                x[i].appendChild(a);
+                b = document.createElement("DIV");
+                b.setAttribute("class", "select-items select-hide");
+                for (j = 0; j < ll; j++) {
+                    c = document.createElement("DIV");
+                    c.innerHTML = selElmnt.options[j].innerHTML;
+                    c.addEventListener("click", function(e) {
+                        var y, i, k, s, h, sl, yl;
+                        s = this.parentNode.parentNode.getElementsByTagName("select")[0];
+                        sl = s.length;
+                        h = this.parentNode.previousSibling;
+                        for (i = 0; i < sl; i++) {
+                            if (s.options[i].innerHTML == this.innerHTML) {
+                                s.selectedIndex = i;
+                                h.innerHTML = this.innerHTML;
+                                // Trigger HTMX change event
+                                htmx.trigger(s, 'change');
+                                break;
+                            }
+                        }
+                        h.click();
+                    });
+                    b.appendChild(c);
+                }
+                x[i].appendChild(b);
+                a.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    closeAllSelect(this);
+                    this.nextSibling.classList.toggle("select-hide");
+                    this.classList.toggle("select-arrow-active");
+                });
+            }
+        }
+
+        function closeAllSelect(elmnt) {
+            var x, y, i, xl, yl, arrNo = [];
+            x = document.getElementsByClassName("select-items");
+            y = document.getElementsByClassName("select-selected");
+            xl = x.length;
+            yl = y.length;
+            for (i = 0; i < yl; i++) {
+                if (elmnt == y[i]) {
+                    arrNo.push(i)
+                } else {
+                    y[i].classList.remove("select-arrow-active");
+                }
+            }
+            for (i = 0; i < xl; i++) {
+                if (arrNo.indexOf(i)) {
+                    x[i].classList.add("select-hide");
+                }
+            }
+        }
+
+        document.addEventListener("click", closeAllSelect);
+    </script>
 </head>
 <body class="bg-gray-100">
-    <header class="bg-red-600 text-white p-4 shadow-lg">
+    <header class="bg-red-600 text-white shadow-lg">
         <div class="container mx-auto">
-            <h1 class="text-3xl font-bold">Pokédex</h1>
-            <p class="text-sm">Primera Generación - 151 Pokémon</p>
+            <!-- Navigation bar -->
+            <nav class="flex items-center justify-between p-3 md:p-4">
+                <!-- Logo/Title -->
+                <a href="/" class="flex items-center space-x-2 md:space-x-4 hover:opacity-80 transition-opacity" hx-boost="true">
+                    <!-- Pokéball Logo SVG -->
+                    <div class="flex-shrink-0">
+                        <svg width="40" height="40" class="md:w-[50px] md:h-[50px]" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="48" fill="white" stroke="#1f2937" stroke-width="2"/>
+                            <path d="M 50 2 A 48 48 0 0 1 98 50 L 2 50 A 48 48 0 0 1 50 2 Z" fill="#EF4444"/>
+                            <path d="M 50 98 A 48 48 0 0 1 2 50 L 98 50 A 48 48 0 0 1 50 98 Z" fill="white"/>
+                            <rect x="0" y="46" width="100" height="8" fill="#1f2937"/>
+                            <circle cx="50" cy="50" r="16" fill="white" stroke="#1f2937" stroke-width="3"/>
+                            <circle cx="50" cy="50" r="8" fill="white" stroke="#1f2937" stroke-width="2"/>
+                            <circle cx="45" cy="45" r="4" fill="white" opacity="0.6"/>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-xl md:text-3xl font-bold">Pokédex</h1>
+                        <p class="text-xs md:text-sm hidden md:block">Primera Generación - 151 Pokémon</p>
+                    </div>
+                </a>
+
+                <!-- Hamburger button (mobile only) -->
+                <button id="mobile-menu-button" class="md:hidden p-2 hover:bg-red-700 rounded transition-colors" aria-label="Menú">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                <!-- Navigation menu (desktop) -->
+                <div class="hidden md:flex items-center space-x-4" hx-boost="true">
+                    <a href="/" class="flex items-center space-x-2 hover:bg-red-700 px-4 py-2 rounded transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span class="font-semibold">Inicio</span>
+                    </a>
+                    <a href="/catalogo" class="flex items-center space-x-2 hover:bg-red-700 px-4 py-2 rounded transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <span class="font-semibold">Catálogo</span>
+                    </a>
+                    <a href="https://pokeapi.co" target="_blank" class="flex items-center space-x-2 hover:bg-red-700 px-4 py-2 rounded transition-colors" hx-boost="false">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="font-semibold">API</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Mobile menu (hidden by default) -->
+            <div id="mobile-menu" class="hidden md:hidden bg-red-700 pb-4">
+                <a href="/" class="flex items-center space-x-2 px-6 py-3 hover:bg-red-800 transition-colors" hx-boost="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span class="font-semibold">Inicio</span>
+                </a>
+                <a href="/catalogo" class="flex items-center space-x-2 px-6 py-3 hover:bg-red-800 transition-colors" hx-boost="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    <span class="font-semibold">Catálogo</span>
+                </a>
+                <a href="https://pokeapi.co" target="_blank" class="flex items-center space-x-2 px-6 py-3 hover:bg-red-800 transition-colors" hx-boost="false">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="font-semibold">API</span>
+                </a>
+            </div>
         </div>
     </header>
 
-    <main class="container mx-auto p-4">
+    <main class="container mx-auto px-3 py-4 md:p-4">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-gray-800 text-white p-4 mt-8 text-center">
-        <p>Datos de <a href="https://pokeapi.co" class="underline">PokeAPI</a></p>
+    <footer class="bg-gray-900 text-gray-300 mt-8 md:mt-12">
+        <div class="container mx-auto px-3 md:px-4 py-6 md:py-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 mb-6 md:mb-8">
+                <!-- About Section -->
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-4">Sobre Pokédex</h3>
+                    <p class="text-sm mb-3">Una aplicación web interactiva para explorar los 151 Pokémon de la primera generación.</p>
+                    <p class="text-sm">Desarrollado con Flask, HTMX y Tailwind CSS.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-4">Enlaces Rápidos</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/" class="hover:text-white transition-colors">🏠 Inicio</a></li>
+                        <li><a href="/catalogo" class="hover:text-white transition-colors">📦 Catálogo</a></li>
+                        <li><a href="/pokemon/1" class="hover:text-white transition-colors">🔍 Ver Pokémon</a></li>
+                        <li><a href="https://pokeapi.co" target="_blank" class="hover:text-white transition-colors">🌐 PokeAPI</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-4">Recursos</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="https://pokeapi.co/docs/v2" target="_blank" class="hover:text-white transition-colors">📚 Documentación API</a></li>
+                        <li><a href="https://flask.palletsprojects.com" target="_blank" class="hover:text-white transition-colors">⚡ Flask</a></li>
+                        <li><a href="https://htmx.org" target="_blank" class="hover:text-white transition-colors">🚀 HTMX</a></li>
+                        <li><a href="https://tailwindcss.com" target="_blank" class="hover:text-white transition-colors">🎨 Tailwind CSS</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact & Social -->
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-4">Comunidad</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="https://github.com" target="_blank" class="hover:text-white transition-colors">💻 GitHub</a></li>
+                        <li><a href="https://twitter.com" target="_blank" class="hover:text-white transition-colors">🐦 Twitter</a></li>
+                        <li><a href="https://discord.com" target="_blank" class="hover:text-white transition-colors">💬 Discord</a></li>
+                        <li><a href="mailto:info@pokedex.com" class="hover:text-white transition-colors">✉️ Contacto</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-700 pt-6">
+                <div class="flex flex-col md:flex-row justify-between items-center text-sm">
+                    <p class="mb-4 md:mb-0">
+                        © 2025 Pokédex Web. Todos los derechos reservados.
+                    </p>
+                    <p class="mb-4 md:mb-0">
+                        Datos proporcionados por <a href="https://pokeapi.co" target="_blank" class="text-blue-400 hover:text-blue-300 underline">PokeAPI</a>
+                    </p>
+                    <p class="text-xs text-gray-500">
+                        Made with ❤️ using Flask + HTMX
+                    </p>
+                </div>
+            </div>
+        </div>
     </footer>
+
+    <script>
+        // Mobile menu functionality - runs after DOM is loaded
+        (function() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            if (mobileMenuButton && mobileMenu) {
+                // Toggle menu on button click
+                mobileMenuButton.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    mobileMenu.classList.toggle('hidden');
+                };
+
+                // Close menu when clicking a link
+                const menuLinks = mobileMenu.querySelectorAll('a');
+                menuLinks.forEach(function(link) {
+                    link.onclick = function() {
+                        mobileMenu.classList.add('hidden');
+                    };
+                });
+
+                // Close menu when clicking outside
+                document.onclick = function(e) {
+                    if (!mobileMenu.contains(e.target) && !mobileMenuButton.contains(e.target)) {
+                        if (!mobileMenu.classList.contains('hidden')) {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                };
+            }
+        })();
+    </script>
 </body>
 </html>

@@ -1,6 +1,32 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 .pytest_cache/
 .env
 instance/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+nul
+
+# Jupyter
+*.ipynb_checkpoints/
+notebook.ipynb
+
+# Documentation (opcional, descomenta si quieres incluir docs)
+# docs/
